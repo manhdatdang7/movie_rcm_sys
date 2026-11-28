@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { FilmShelf } from '@/features/movies/components/FilmShelf';
@@ -24,10 +25,12 @@ export default function HomePage() {
     ...films.filter((film) => film.positionMs > 0).map((film) => film.movieId),
     ...getGuestWatchProgress().filter((episode) => episode.positionMs > 0).map((episode) => episode.episodeId),
   ].filter((id) => id.length <= 100), [films, status]);
+
   const [state, setState] = useState<{
     scope: string;
     result: Awaited<ReturnType<typeof getRecommendations>> | null;
   } | null>(null);
+
   const [retry, setRetry] = useState(0);
   const accountToken = status === 'authenticated' ? token : null;
   const scope = accountToken || status;
@@ -35,7 +38,9 @@ export default function HomePage() {
 
   useEffect(() => {
     if (status === 'checking') return;
+
     const controller = new AbortController();
+
     getRecommendations(accountToken, controller.signal, status === 'guest' ? watched : [])
       .then((value) => {
         if (!controller.signal.aborted) setState({ scope, result: value });
@@ -43,6 +48,7 @@ export default function HomePage() {
       .catch(() => {
         if (!controller.signal.aborted) setState({ scope, result: null });
       });
+
     return () => controller.abort();
   }, [accountToken, scope, retry, status, watched]);
 
@@ -50,9 +56,19 @@ export default function HomePage() {
     <main className="page-shell home-page">
       <section className="cover-grid" aria-labelledby="cover-title">
         <div className="cover-copy">
-          <h1 id="cover-title">Kho phim hoạt hình</h1>
-          <p className="cover-intro">Tìm theo tên tập hoặc nội dung.</p>
-          <Link to="/search" className="cover-cta">Tìm phim</Link>
+
+          <h1 id="cover-title">
+            Khám phá thế giới hoạt hình
+          </h1>
+
+          <p className="cover-intro">
+            Tìm kiếm phim theo tên, thể loại hoặc nội dung.
+            Khám phá những bộ phim phù hợp với sở thích của bạn.
+          </p>
+
+          <Link to="/search" className="cover-cta">
+            Khám phá ngay
+          </Link>
 
           <nav className="topics-list" aria-label="Gợi ý tìm phim">
             {quickTopics.map((topic) => (
@@ -74,6 +90,7 @@ export default function HomePage() {
       </section>
 
       <ContinueWatching films={films} />
+
       <FilmShelf
         movies={result?.movies || []}
         subtitle={result?.reasoning === 'Gợi ý từ kho phim.' ? '' : result?.reasoning}
